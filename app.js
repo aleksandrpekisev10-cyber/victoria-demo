@@ -91,6 +91,7 @@ venue.events.forEach(([name, desc], i) => {
     link.className = "cta";
     link.onclick = () => {
       choice.selectedIndex = i;
+      update();
       modal.close();
     };
     body.replaceChildren(make("p", desc), link);
@@ -104,6 +105,8 @@ for (const [cat, items] of Object.entries(venue.menu)) {
   b.onclick = () => {
     for (const t of $(".tabs").children)
       t.setAttribute("aria-pressed", t === b);
+    meal.value = cat;
+    update();
     dishes.replaceChildren();
     items.forEach(([item, text], i) => {
       const d = make("details", ""),
@@ -119,7 +122,7 @@ for (const [cat, items] of Object.entries(venue.menu)) {
   };
   $(".tabs").append(b);
 }
-$(".tabs button").click();
+
 function today() {
   const d = new Date();
   return new Date(+d - d.getTimezoneOffset() * 60000)
@@ -127,47 +130,251 @@ function today() {
     .slice(0, 10);
 }
 date.min = today();
-const sum = $("#sum");
+const meal = $("#meal"),
+  money = (v) => v.toLocaleString("ru-RU") + " ₽",
+  floor = $("#floor"),
+  hint = $("#hint");
+Object.keys(venue.menu).forEach((name, i) =>
+  meal.add(new Option(name + " · " + money(venue.rates[i]), name)),
+);
+let seats = Array(48).fill(0),
+  active = 0,
+  picked = -1,
+  positions = [],
+  last = 0,
+  tick;
+const tables = [],
+  places = [];
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+function balance() {
+  seats.fill(0);
+  picked = -1;
+  const n = last,
+    k = Math.ceil(n / 8);
+  for (let i = 0; i < n; i++) seats[(i % k) * 8 + Math.floor(i / k)] = i + 1;
+  render();
+}
+function render() {
+  tables.forEach((b, i) => {
+    const group = seats.slice(i * 8, i * 8 + 8),
+      n = group.filter(Boolean).length;
+    b.setAttribute("aria-pressed", i === active);
+    b.setAttribute("aria-label", "Стол " + (i + 1) + ", занято " + n + " из 8");
+    b.querySelector("small").textContent = n + "/8";
+    b.querySelectorAll("i").forEach((dot, j) =>
+      dot.classList.toggle("used", !!group[j]),
+    );
+  });
+  $("#occupancy").textContent =
+    "Рассажено " + last + " · свободно " + (48 - last);
+  $("#desk").textContent = "Стол " + (active + 1);
+  places.forEach((b, j) => {
+    let ix = active * 8 + j,
+      g = seats[ix];
+    b.textContent = g ? "№ " + g : "+";
+    b.setAttribute(
+      "aria-label",
+      "Место " + (j + 1) + (g ? ", гость " + g : ", свободно"),
+    );
+    b.setAttribute("aria-pressed", picked === ix);
+  });
+  hint.textContent =
+    picked < 0
+      ? "Номер на месте — номер гостя."
+      : "Гость № " +
+        seats[picked] +
+        " · выберите место для переноса или обмена.";
+}
+function move(i, x, y) {
+  x = Math.min(86, Math.max(14, x));
+  y = Math.min(81, Math.max(19, y));
+  if (
+    positions.some(
+      ([a, b], j) => j !== i && Math.hypot(a - x, (b - y) * 1.13) < 26,
+    )
+  )
+    return false;
+  positions[i] = [x, y];
+  Object.assign(tables[i].style, { left: x + "%", top: y + "%" });
+  return true;
+}
+function reset() {
+  positions = [];
+  tables.forEach((b, i) =>
+    move(i, 25 + 50 * (i % 2), 21 + 29 * Math.floor(i / 2)),
+  );
+}
+function shift(i, k) {
+  const [x, y] = positions[i],
+    d = [
+      [-3, 0],
+      [0, -3],
+      [0, 3],
+      [3, 0],
+    ][k];
+  if (!move(i, x + d[0], y + d[1]))
+    hint.textContent = "Рядом другой стол. Выберите другое направление.";
+}
+range(6).forEach((i) => {
+  const b = make("button", "");
+  b.className = "round";
+  b.append(make("b", i + 1), make("small", ""));
+  range(8).forEach((j) => {
+    const dot = make("i", "");
+    dot.style.setProperty("--angle", j * 45 + "deg");
+    b.append(dot);
+  });
+  tables.push(b);
+  floor.append(b);
+  b.onclick = () => {
+    active = i;
+    render();
+  };
+  b.onkeydown = (e) => {
+    const k = ["ArrowLeft", "ArrowUp", "ArrowDown", "ArrowRight"].indexOf(
+      e.key,
+    );
+    if (k >= 0) {
+      e.preventDefault();
+      active = i;
+      render();
+      shift(i, k);
+    }
+  };
+  b.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    active = i;
+    render();
+    b.setPointerCapture(e.pointerId);
+    let [x, y] = positions[i],
+      r = floor.getBoundingClientRect(),
+      sx = e.clientX,
+      sy = e.clientY;
+    b.onpointermove = (t) => {
+      if (b.hasPointerCapture(t.pointerId))
+        move(
+          i,
+          x + (100 * (t.clientX - sx)) / r.width,
+          y + (100 * (t.clientY - sy)) / r.height,
+        );
+    };
+    b.onlostpointercapture = () => (b.onpointermove = null);
+  };
+});
+range(8).forEach((j) => {
+  let b = make("button", "");
+  places.push(b);
+  $("#places").append(b);
+  b.onclick = () => {
+    let ix = active * 8 + j;
+    if (picked < 0) {
+      if (!seats[ix]) {
+        hint.textContent = "Сначала выберите гостя на занятом месте.";
+        return;
+      }
+      picked = ix;
+    } else {
+      [seats[picked], seats[ix]] = [seats[ix], seats[picked]];
+      picked = -1;
+    }
+    render();
+    enter(b, 0, 4);
+  };
+});
+document
+  .querySelectorAll(".arrows button")
+  .forEach((b, i) => (b.onclick = () => shift(active, i)));
+$("#auto").onclick = balance;
+$("#reset").onclick = reset;
+reset();
+let total = 0;
 function update() {
   const n = count.valueAsNumber,
-    price = venue.pricePerGuest;
-  count.setCustomValidity(
-    Number.isSafeInteger(n) && n >= 1 ? "" : "Укажите целое число гостей от 1",
-  );
+    ok = Number.isInteger(n) && n >= 1 && n <= 48;
+  count.setCustomValidity(ok ? "" : "Укажите от 1 до 48 гостей");
   $("#minus").disabled = n <= 1;
-  sum.textContent = !count.validity.valid
-    ? "Проверьте число гостей"
-    : Number.isFinite(price) && price > 0 && Number.isSafeInteger(n * price)
-      ? "По тарифу на гостя — " + (n * price).toLocaleString("ru-RU") + " ₽"
-      : "Стоимость и вместимость уточните у зала";
+  $("#plus").disabled = n >= 48;
+  const rate = venue.rates[meal.selectedIndex],
+    sum = $("#sum");
+  $("#rate").textContent = money(rate) + " на гостя · пример";
+  cancelAnimationFrame(tick);
+  $("#view").disabled = !ok;
+  if (!ok) {
+    sum.textContent = "От 1 до 48 гостей";
+    $("#formula").textContent = "";
+    $("#recap").textContent =
+      "Проверьте количество гостей. Схема показывает последний корректный план.";
+    return;
+  }
+  if (n !== last) {
+    if (!last) {
+      last = n;
+      balance();
+    } else {
+      seats = seats.map((g) => (g > n ? 0 : g));
+      for (let g = last + 1; g <= n; g++) seats[seats.indexOf(0)] = g;
+      last = n;
+      picked = -1;
+      render();
+    }
+  }
+  let from = total;
+  total = n * rate;
+  $("#formula").textContent = n + " × " + money(rate);
+  const start = performance.now();
+  function paint(t) {
+    let p = reduce.matches ? 1 : Math.min(1, (t - start) / 340);
+    sum.textContent = money(
+      Math.round(from + (total - from) * (1 - (1 - p) ** 3)),
+    );
+    if (p < 1) tick = requestAnimationFrame(paint);
+  }
+  paint(start);
+  $("#recap").textContent =
+    choice.value +
+    " · " +
+    (date.value
+      ? date.value.split("-").reverse().join(".")
+      : "Дата не выбрана") +
+    " · " +
+    n +
+    " чел. · " +
+    meal.value +
+    " · " +
+    money(total) +
+    " (вымышленная цена)";
 }
-count.oninput = update;
-function step(delta) {
-  count.value = Math.max(1, Math.trunc(Number(count.value) || 0) + delta);
-  update();
-  enter(count, 0, delta * 5);
-}
+count.oninput = choice.onchange = date.onchange = update;
+meal.onchange = () => $(".tabs").children[meal.selectedIndex].click();
 $("#minus").onclick = () => step(-1);
 $("#plus").onclick = () => step(1);
-update();
+function step(d) {
+  count.value = Math.min(48, Math.max(1, Math.trunc(+count.value || 0) + d));
+  update();
+  enter(count, 0, d * 5);
+}
+$(".tabs").children[1].click();
 $("#view").onclick = () => {
   date.min = today();
   update();
   if (!date.reportValidity() || !count.reportValidity()) return;
-  const when = new Date(date.value + "T12:00:00").toLocaleDateString("ru-RU", {
-    dateStyle: "long",
+  body.replaceChildren(make("p", $("#recap").textContent));
+  tables.forEach((_, i) => {
+    let g = seats.slice(i * 8, i * 8 + 8).filter(Boolean);
+    if (g.length)
+      body.append(make("p", "Стол " + (i + 1) + " · гости № " + g.join(", ")));
   });
-  const edit = make("button", "Изменить план");
-  edit.className = "line";
-  edit.onclick = () => modal.close();
-  body.replaceChildren(
-    make("p", when + " · Гостей — " + count.value),
-    make("p", sum.textContent),
-    make("p", "Это ваш черновик. Дата не забронирована."),
-    edit,
+  body.append(
+    make("p", "Демо · Схема и цены вымышлены. Дата не забронирована."),
   );
-  show(choice.value);
+  show("Ваш план");
 };
+document.querySelectorAll("#faq details").forEach(
+  (d) =>
+    (d.ontoggle = () => {
+      if (d.open) enter(d.querySelector("p"), 0, 8);
+    }),
+);
 let photos = venue.photos,
   idx = 0,
   start;
@@ -257,7 +464,7 @@ cover.ontouchend = (e) => {
 document.querySelectorAll(".event").forEach((el, i) => {
   const swap = () => {
     const pic = $(".eventlayout img"),
-      photo = photos[[4, 1, 6][i]];
+      photo = photos[[1, 4, 0, 6, 3][i]];
     if (!pic.src.endsWith(photo.src)) {
       pic.src = photo.src;
       pic.alt = photo.alt;

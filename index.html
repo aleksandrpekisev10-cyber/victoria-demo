@@ -10,10 +10,10 @@
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Виктория — банкетный зал в Давыдово · Демо</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=5" />
     <script defer src="assets/motion.js"></script>
-    <script defer src="content.js"></script>
-    <script defer src="app.js"></script>
+    <script defer src="content.js?v=5"></script>
+    <script defer src="app.js?v=5"></script>
   </head>
   <body>
     <a class="skip" href="#main">К содержанию</a>
@@ -49,8 +49,8 @@
       ></a>
       <nav id="links">
         <a href="#hall">О зале</a><a href="#events">Мероприятия</a
-        ><a href="#menu">Меню</a><a href="#plan">Планирование</a
-        ><a href="#contacts">Контакты</a>
+        ><a href="#menu">Меню</a><a href="#plan">Калькулятор</a
+        ><a href="#seats">Рассадка</a><a href="#contacts">Контакты</a>
       </nav>
       <a class="phone" href="tel:+79963670952">+7 996 367-09-52</a
       ><button
@@ -72,7 +72,7 @@
           </div>
           <p class="tag"><span>Для тех,</span> <i>кто дорог</i></p>
           <a class="cta" href="#plan"
-            >Выбрать дату <svg><use href="#arr" /></svg
+            >Рассчитать банкет <svg><use href="#arr" /></svg
           ></a>
         </div>
         <div class="illustration">
@@ -127,6 +127,9 @@
       <section id="events" class="reveal">
         <div class="label">02 &nbsp; / &nbsp; Мероприятия</div>
         <h2>Повод <i>собраться</i></h2>
+        <p class="note">
+          Примеры праздников. Возможность проведения уточните у администратора.
+        </p>
         <div class="eventlayout">
           <img
             src="assets/37.webp"
@@ -142,14 +145,16 @@
           <h2>Банкетное<br /><i>меню</i></h2>
         </div>
         <div>
+          <p class="note">Демо · Состав меню и цены вымышлены.</p>
           <div class="tabs"></div>
+          <strong id="rate"></strong>
           <div id="dishes"></div>
-          <a class="line" href="#contacts">Связаться с залом ↓</a>
+          <a class="line" href="#plan">Рассчитать с этим меню ↓</a>
         </div>
       </section>
       <section id="plan" class="reveal">
         <div class="label">04 &nbsp; / &nbsp; Планирование</div>
-        <h2>Ваша <i>дата</i></h2>
+        <h2>Ваш <i>банкет</i></h2>
         <div class="fields">
           <label>Дата праздника<input id="date" type="date" required /></label
           ><label>Событие<select id="event"></select></label>
@@ -162,19 +167,106 @@
                 type="number"
                 step="1"
                 min="1"
+                max="48"
                 value="20"
                 required
               /><button aria-label="Добавить гостя" id="plus">+</button>
             </div>
           </div>
         </div>
-        <p id="sum" role="status"></p>
-        <button class="cta" id="view">
-          Посмотреть план <svg><use href="#arr" /></svg>
-        </button>
+        <label class="meal">Меню на гостя<select id="meal"></select></label>
         <p class="note">
-          Демо · Доступность даты не проверяется. Бронь не создаётся.
+          Демо · Меню, цены и вместимость до 48 гостей вымышлены.
         </p>
+        <div class="estimate">
+          <span id="formula"></span><strong id="sum" aria-live="polite"></strong
+          ><small
+            >Предварительно за меню, без аренды и дополнительных услуг</small
+          >
+        </div>
+        <a class="cta" href="#seats">Рассадить гостей ↓</a>
+      </section>
+      <section id="seats" class="reveal">
+        <div class="label">05 &nbsp; / &nbsp; План зала</div>
+        <h2>Кто с кем <i>сидит</i></h2>
+        <p class="note">
+          Условная схема сверху. Размеры, расположение и вместимость вымышлены.
+        </p>
+        <div class="workspace">
+          <div id="floor" aria-label="Схема размещения столов">
+            <span>Камин</span><span>Вход</span>
+          </div>
+          <div class="inspector">
+            <div id="occupancy"></div>
+            <h3 id="desk"></h3>
+            <p>
+              Перетаскивайте столы или двигайте выбранный стрелками. Для
+              пересадки выберите гостя и нажмите на другое место.
+            </p>
+            <div id="places"></div>
+            <p role="status" id="hint"></p>
+            <div class="arrows">
+              <button aria-label="Влево">←</button
+              ><button aria-label="Вверх">↑</button
+              ><button aria-label="Вниз">↓</button
+              ><button aria-label="Вправо">→</button>
+            </div>
+            <button class="line" id="reset">Вернуть столы на места</button
+            ><button class="line" id="auto">Рассадить поровну</button>
+          </div>
+        </div>
+        <div class="recap">
+          <p id="recap"></p>
+          <a class="line" href="#plan">Изменить параметры ↑</a>
+          <button class="cta" id="view">
+            Итоговый план <svg><use href="#arr" /></svg>
+          </button>
+          <p class="note">
+            Демо · Доступность даты не проверяется. Бронь не создаётся.
+          </p>
+        </div>
+      </section>
+      <section id="faq" class="block reveal">
+        <div>
+          <div class="label">06 &nbsp; / &nbsp; О празднике</div>
+          <h2>Частые <i>вопросы</i></h2>
+        </div>
+        <div>
+          <details open>
+            <summary>Где находится зал?</summary>
+            <p>
+              Московская область, деревня Давыдово, 2-й микрорайон, 2.
+              <a class="line" href="https://yandex.ru/maps/org/90687957286/"
+                >Открыть на карте ↗</a
+              >
+            </p>
+          </details>
+          <details>
+            <summary>Сколько гостей помещается?</summary>
+            <p>
+              На пробной схеме 6 столов по 8 мест, всего 48 гостей. Эти цифры
+              вымышлены. Фактическую вместимость уточните у администратора.
+            </p>
+          </details>
+          <details>
+            <summary>Как рассчитать стоимость?</summary>
+            <p>
+              Выберите меню и укажите число гостей. Калькулятор умножит цену
+              порции на число гостей. Все цены вымышлены. Аренду, обслуживание и
+              дополнительные услуги обсудите с залом.
+            </p>
+          </details>
+          <details>
+            <summary>Как узнать, свободна ли дата?</summary>
+            <p>
+              Позвоните по номеру
+              <a href="tel:+79963670952">+7 996 367-09-52</a> или
+              <a class="line" href="https://vk.ru/zalviktoria"
+                >напишите ВКонтакте ↗</a
+              >. Выбор даты на сайте создаёт только черновик.
+            </p>
+          </details>
+        </div>
       </section>
     </main>
     <footer id="contacts">
@@ -183,7 +275,7 @@
         loading="lazy"
         alt="Камин в вечерней подсветке"
       />
-      <div class="label">05 &nbsp; / &nbsp; Контакты</div>
+      <div class="label">07 &nbsp; / &nbsp; Контакты</div>
       <h2>До встречи <i>в Виктории</i></h2>
       <a class="large" href="tel:+79963670952">+7 996 367-09-52</a>
       <p>Московская область, д. Давыдово,<br />2-й микрорайон, 2</p>
