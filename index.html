@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
+    <title>Виктория — банкетный зал в Давыдово · Демо</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="assets/motion.js"></script>
+    <script defer src="content.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main">К содержанию</a>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <symbol id="sprig" viewBox="0 0 110 56">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.15"
+            stroke-linecap="round"
+          >
+            <path
+              d="M4 50Q36 28 102 18M30 37Q37 17 61 5Q54 22 30 37M57 28Q76 8 95 8Q79 24 57 28M42 33Q59 48 80 46Q71 33 42 33M69 25Q90 38 106 29Q88 21 69 25M21 41Q20 21 32 14Q32 26 21 41"
+            />
+            <circle cx="41" cy="12" r="2" />
+            <circle cx="91" cy="40" r="2.5" />
+          </g>
+        </symbol>
+        <symbol id="arr" viewBox="0 0 40 16">
+          <path
+            d="M1 8H38M30 1l8 7-8 7"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <header id="top">
+      <a class="logo" href="#top" aria-label="Виктория, в начало"
+        ><i>V</i><svg aria-hidden="true"><use href="#sprig" /></svg
+      ></a>
+      <nav id="links">
+        <a href="#hall">О зале</a><a href="#events">Мероприятия</a
+        ><a href="#menu">Меню</a><a href="#plan">Планирование</a
+        ><a href="#contacts">Контакты</a>
+      </nav>
+      <a class="phone" href="tel:+79963670952">+7 996 367-09-52</a
+      ><button
+        class="burger"
+        aria-controls="links"
+        aria-expanded="false"
+        aria-label="Меню сайта"
+      >
+        <b></b><b></b>
+      </button>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="copy">
+          <div class="label"><span></span>Банкетный зал<span></span></div>
+          <h1>Виктория</h1>
+          <div class="orn">
+            <svg><use href="#sprig" /></svg>✧<svg><use href="#sprig" /></svg>
+          </div>
+          <p class="tag"><span>Для тех,</span> <i>кто дорог</i></p>
+          <a class="cta" href="#plan"
+            >Выбрать дату <svg><use href="#arr" /></svg
+          ></a>
+        </div>
+        <div class="illustration">
+          <img
+            src="assets/51.webp"
+            alt="Огоньки над столом и название зала"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="slider">
+          <button aria-label="Назад" id="prev">←</button
+          ><span aria-live="polite">01 / 07</span
+          ><button aria-label="Вперёд" id="next">→</button>
+        </div>
+        <div class="footline">
+          <span
+            ><svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.4"
+            >
+              <path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z" />
+              <circle cx="12" cy="9" r="3" /></svg
+            >Давыдово, Московская область</span
+          ><a href="#hall" aria-label="Перейти к залу">↓</a
+          ><small>Демоконцепция</small>
+        </div>
+      </section>
+      <section id="hall" class="block reveal">
+        <div>
+          <div class="label">01 &nbsp; / &nbsp; О зале</div>
+          <h2>За одним<br /><i>столом</i></h2>
+        </div>
+        <div>
+          <p class="lead">Соберите близких в «Виктории» в Давыдово.</p>
+          <p>
+            Круглые столы, светлые стены и камин. Посмотрите, как меняется зал
+            при вечерней подсветке и праздничной сервировке.
+          </p>
+          <a
+            class="line"
+            href="https://vk.ru/zalviktoria"
+            target="_blank"
+            rel="noopener"
+            >Открыть ВКонтакте ↗</a
+          >
+          <button id="album" class="line">Смотреть все 7 фото</button>
+        </div>
+        <div id="gallery"></div>
+      </section>
+      <section id="events" class="reveal">
+        <div class="label">02 &nbsp; / &nbsp; Мероприятия</div>
+        <h2>Повод <i>собраться</i></h2>
+        <div class="eventlayout">
+          <img
+            src="assets/37.webp"
+            alt="Интерьер Виктории с праздничным оформлением"
+            loading="lazy"
+          />
+          <div id="occasions"></div>
+        </div>
+      </section>
+      <section id="menu" class="block reveal">
+        <div>
+          <div class="label">03 &nbsp; / &nbsp; За столом</div>
+          <h2>Банкетное<br /><i>меню</i></h2>
+        </div>
+        <div>
+          <div class="tabs"></div>
+          <div id="dishes"></div>
+          <a class="line" href="#contacts">Связаться с залом ↓</a>
+        </div>
+      </section>
+      <section id="plan" class="reveal">
+        <div class="label">04 &nbsp; / &nbsp; Планирование</div>
+        <h2>Ваша <i>дата</i></h2>
+        <div class="fields">
+          <label>Дата праздника<input id="date" type="date" required /></label
+          ><label>Событие<select id="event"></select></label>
+          <div>
+            <label for="count">Количество гостей</label>
+            <div class="step">
+              <button aria-label="Убрать гостя" id="minus">−</button
+              ><input
+                id="count"
+                type="number"
+                step="1"
+                min="1"
+                value="20"
+                required
+              /><button aria-label="Добавить гостя" id="plus">+</button>
+            </div>
+          </div>
+        </div>
+        <p id="sum" role="status"></p>
+        <button class="cta" id="view">
+          Посмотреть план <svg><use href="#arr" /></svg>
+        </button>
+        <p class="note">
+          Демо · Доступность даты не проверяется. Бронь не создаётся.
+        </p>
+      </section>
+    </main>
+    <footer id="contacts">
+      <img
+        src="assets/49.webp"
+        loading="lazy"
+        alt="Камин в вечерней подсветке"
+      />
+      <div class="label">05 &nbsp; / &nbsp; Контакты</div>
+      <h2>До встречи <i>в Виктории</i></h2>
+      <a class="large" href="tel:+79963670952">+7 996 367-09-52</a>
+      <p>Московская область, д. Давыдово,<br />2-й микрорайон, 2</p>
+      <a class="line" href="https://yandex.ru/maps/org/90687957286/"
+        >На карте ↗</a
+      ><a class="line" href="https://vk.ru/zalviktoria">ВКонтакте ↗</a>
+      <div class="end">
+        Демонстрационная концепция · YAR Studio <a href="#top">Наверх ↑</a>
+      </div>
+    </footer>
+    <dialog aria-labelledby="title">
+      <button aria-label="Закрыть" id="close">×</button>
+      <h2 id="title"></h2>
+      <div id="body"></div>
+      <div id="controls">
+        <button aria-label="Предыдущий кадр">←</button
+        ><button aria-label="Следующий кадр">→</button>
+      </div>
+    </dialog>
+  </body>
+</html>
