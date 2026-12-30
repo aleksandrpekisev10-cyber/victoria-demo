@@ -10,10 +10,10 @@
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Виктория — банкетный зал в Давыдово · Демо</title>
-    <link rel="stylesheet" href="style.css?v=5" />
+    <link rel="stylesheet" href="style.css?v=61" />
     <script defer src="assets/motion.js"></script>
-    <script defer src="content.js?v=5"></script>
-    <script defer src="app.js?v=5"></script>
+    <script defer src="content.js?v=61"></script>
+    <script defer src="app.js?v=61"></script>
   </head>
   <body>
     <a class="skip" href="#main">К содержанию</a>
@@ -153,78 +153,90 @@
         </div>
       </section>
       <section id="plan" class="reveal">
-        <div class="label">04 &nbsp; / &nbsp; Планирование</div>
+        <div class="label">04 &nbsp; / &nbsp; Калькулятор</div>
         <h2>Ваш <i>банкет</i></h2>
-        <div class="fields">
-          <label>Дата праздника<input id="date" type="date" required /></label
-          ><label>Событие<select id="event"></select></label>
-          <div>
-            <label for="count">Количество гостей</label>
-            <div class="step">
-              <button aria-label="Убрать гостя" id="minus">−</button
+        <div class="booklet">
+          <div class="sheet">
+            <div class="howmany">
+              <label for="count">Сколько гостей?</label
               ><input
                 id="count"
                 type="number"
-                step="1"
+                inputmode="numeric"
                 min="1"
                 max="48"
                 value="20"
                 required
-              /><button aria-label="Добавить гостя" id="plus">+</button>
+              />
             </div>
+            <input
+              type="range"
+              min="1"
+              max="48"
+              value="20"
+              id="range"
+              aria-label="Число гостей"
+            />
+            <div id="marks"></div>
+            <div class="pair">
+              <label>Событие<select id="event"></select></label
+              ><label class="datefield">Дата<input id="date" type="date" /><span aria-hidden="true">Выбрать</span></label>
+            </div>
+            <label>Банкетное меню<select id="meal"></select></label>
+            <p class="warning" role="alert"></p>
+          </div>
+          <div class="bill">
+            <svg aria-hidden="true"><use href="#sprig" /></svg>
+            <div id="occasion"></div>
+            <div id="when"></div>
+            <div id="formula"></div>
+            <strong id="sum"></strong
+            ><small>Демо · Цены вымышлены<br>Без аренды и обслуживания</small>
+            <p id="structure" role="status"></p>
+            <a class="cta" href="#seats">Посмотреть рассадку ↓</a>
           </div>
         </div>
-        <label class="meal">Меню на гостя<select id="meal"></select></label>
         <p class="note">
-          Демо · Меню, цены и вместимость до 48 гостей вымышлены.
+          Демо · Цены, меню и вместимость до 48 гостей вымышлены. Выбор даты не
+          создаёт бронь.
         </p>
-        <div class="estimate">
-          <span id="formula"></span><strong id="sum" aria-live="polite"></strong
-          ><small
-            >Предварительно за меню, без аренды и дополнительных услуг</small
-          >
-        </div>
-        <a class="cta" href="#seats">Рассадить гостей ↓</a>
       </section>
       <section id="seats" class="reveal">
-        <div class="label">05 &nbsp; / &nbsp; План зала</div>
-        <h2>Кто с кем <i>сидит</i></h2>
-        <p class="note">
-          Условная схема сверху. Размеры, расположение и вместимость вымышлены.
-        </p>
+        <div class="label">05 &nbsp; / &nbsp; Схема зала</div>
+        <h2>За <i>столами</i></h2>
         <div class="workspace">
-          <div id="floor" aria-label="Схема размещения столов">
-            <span>Камин</span><span>Вход</span>
+          <div>
+            <div id="floor" aria-label="Рассадка, вид сверху">
+              <span>Камин</span><span>Вход</span>
+            </div>
+            <div class="mapfoot">
+              <button id="reset">Выровнять столы</button
+              ><button id="auto">Рассадить поровну</button>
+            </div>
           </div>
           <div class="inspector">
             <div id="occupancy"></div>
             <h3 id="desk"></h3>
             <p>
-              Перетаскивайте столы или двигайте выбранный стрелками. Для
-              пересадки выберите гостя и нажмите на другое место.
+              Коснитесь стола, чтобы увидеть гостей. Потяните его, чтобы
+              изменить расположение.
             </p>
-            <div id="places"></div>
-            <p role="status" id="hint"></p>
-            <div class="arrows">
-              <button aria-label="Влево">←</button
-              ><button aria-label="Вверх">↑</button
-              ><button aria-label="Вниз">↓</button
-              ><button aria-label="Вправо">→</button>
+            <div id="transfer">
+              <label>Кого пересадить<select id="who"></select></label
+              ><label>За какой стол<select id="where"></select></label
+              ><button class="line" id="move"></button>
             </div>
-            <button class="line" id="reset">Вернуть столы на места</button
-            ><button class="line" id="auto">Рассадить поровну</button>
+            <p id="hint" role="status"></p>
+            <button class="cta" id="view">
+              План банкета <svg><use href="#arr" /></svg>
+            </button>
+            <a class="line" href="#plan">Изменить расчёт ↑</a>
           </div>
         </div>
-        <div class="recap">
-          <p id="recap"></p>
-          <a class="line" href="#plan">Изменить параметры ↑</a>
-          <button class="cta" id="view">
-            Итоговый план <svg><use href="#arr" /></svg>
-          </button>
-          <p class="note">
-            Демо · Доступность даты не проверяется. Бронь не создаётся.
-          </p>
-        </div>
+        <p class="note">
+          Схема и число мест условные. Гости обозначены номерами. План хранится
+          до обновления страницы.
+        </p>
       </section>
       <section id="faq" class="block reveal">
         <div>
@@ -269,7 +281,7 @@
         </div>
       </section>
     </main>
-    <footer id="contacts">
+    <footer class="reveal" id="contacts">
       <img
         src="assets/49.webp"
         loading="lazy"
