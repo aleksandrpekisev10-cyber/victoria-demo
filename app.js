@@ -107,13 +107,21 @@ for (const [cat, items] of Object.entries(venue.menu)) {
     for (const t of $(".tabs").children)
       t.setAttribute("aria-pressed", t === b);
     meal.value = cat;
+const num=meal.selectedIndex, picture=$("#menuPhoto"), photo=venue.photos[[2,5,6][num]];
+picture.src=photo.src;picture.alt=photo.alt;
+$("#pageMenu").textContent="0"+(num+1)+" / 03";$("#menuName").textContent=cat;
+if(!reduce.matches){
+picture.getAnimations().forEach(a=>a.cancel());
+picture.animate([{clipPath:"inset(0 90% 0 0)",scale:1.13},{clipPath:"inset(0)",scale:1}],{duration:680,easing:"cubic-bezier(.16,.76,.22,1)"});
+enter($("#menuName"),0,12)
+}
     update();
     dishes.replaceChildren();
     items.forEach(([item, text], i) => {
       const d = make("details", ""),
         p = make("p", text);
       d.append(make("summary", item), p);
-      d.open = !i;
+      d.open = true;
       d.ontoggle = () => {
         if (d.open) enter(p, 0, 7);
       };
@@ -149,6 +157,7 @@ const money = (v) => v.toLocaleString("ru-RU") + " ₽",
 Object.keys(venue.menu).forEach((name, i) =>
   meal.add(new Option(name + " · " + money(venue.rates[i]) + " / чел.", name)),
 );
+let syncModel, queuedModel;function requestModel(){if(!queuedModel)queuedModel=requestAnimationFrame(()=>{queuedModel=0;$("#modelcount").textContent=$("#occupancy").textContent;syncModel?.(coords)})}
 let n = 0,
   groups = [],
   active = 0,
@@ -197,6 +206,7 @@ function arrange() {
   });
 }
 function position(i) {
+  requestModel();
   const b = tables[i];
   b.style.left = coords[i][0] + "%";
   b.style.top = coords[i][1] + "%";
@@ -272,6 +282,7 @@ function target() {
     : "Пересадить гостя →";
 }
 function render() {
+ requestModel();
   hint.textContent = "";
   tables.forEach((b, i) => {
     let g = groups[i];
@@ -508,12 +519,14 @@ function gallery() {
 }
 gallery();
 
-let current = 0;
+let current = 1;
 const cover = $(".illustration img");
 function go(n) {
   current = (n + photos.length) % photos.length;
   cover.src = photos[current].src;
   cover.alt = photos[current].alt;
+$(".triptych > img:first-child").src=photos[(current+6)%7].src;
+$(".triptych > img:last-child").src=photos[(current+1)%7].src;
   $(".slider span").textContent = "0" + (current + 1) + " / 07";
   if (!reduce.matches)
     cover.animate(
@@ -548,3 +561,14 @@ document.querySelectorAll(".event").forEach((el, i) => {
     body.prepend($(".eventlayout img").cloneNode());
   });
 });
+function flip(delta){$(".tabs").children[(meal.selectedIndex+delta+3)%3].click()}
+$("#backMenu").onclick=()=>flip(-1);$("#nextMenu").onclick=()=>flip(1);
+let slideStart;
+$(".platter").onpointerdown=e=>{slideStart=e.clientX;if(e.target.tagName==="IMG")e.target.setPointerCapture(e.pointerId)};
+$(".platter").onpointerup=e=>{let dx=e.clientX-slideStart;if(Math.abs(dx)>44)flip(dx<0?1:-1)};
+new IntersectionObserver(([entry],obs)=>{
+ if(!entry.isIntersecting)return;obs.disconnect();
+ import("./hall.js?v=7").then(module=>{
+ syncModel=module.mount($("#viewport"),coords);$("#views").hidden=false;
+ }).catch(()=>{$("#fallback").hidden=false})
+},{rootMargin:"450px"}).observe($("#model"));

@@ -10,10 +10,10 @@
       content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'"
     />
     <title>Виктория — банкетный зал в Давыдово · Демо</title>
-    <link rel="stylesheet" href="style.css?v=61" />
+    <link rel="stylesheet" href="style.css?v=7" /><link rel="stylesheet" href="edition.css?v=7">
     <script defer src="assets/motion.js"></script>
-    <script defer src="content.js?v=61"></script>
-    <script defer src="app.js?v=61"></script>
+    <script defer src="content.js?v=7"></script>
+    <script defer src="app.js?v=7"></script>
   </head>
   <body>
     <a class="skip" href="#main">К содержанию</a>
@@ -48,7 +48,7 @@
         ><i>V</i><svg aria-hidden="true"><use href="#sprig" /></svg
       ></a>
       <nav id="links">
-        <a href="#hall">О зале</a><a href="#events">Мероприятия</a
+        <a href="#model">Зал в 3D</a><a href="#hall">Фото</a><a href="#events">Мероприятия</a
         ><a href="#menu">Меню</a><a href="#plan">Калькулятор</a
         ><a href="#seats">Рассадка</a><a href="#contacts">Контакты</a>
       </nav>
@@ -64,47 +64,19 @@
     </header>
     <main id="main">
       <section class="hero">
-        <div class="copy">
-          <div class="label"><span></span>Банкетный зал<span></span></div>
-          <h1>Виктория</h1>
-          <div class="orn">
-            <svg><use href="#sprig" /></svg>✧<svg><use href="#sprig" /></svg>
-          </div>
-          <p class="tag"><span>Для тех,</span> <i>кто дорог</i></p>
-          <a class="cta" href="#plan"
-            >Рассчитать банкет <svg><use href="#arr" /></svg
-          ></a>
-        </div>
-        <div class="illustration">
-          <img
-            src="assets/51.webp"
-            alt="Огоньки над столом и название зала"
-            fetchpriority="high"
-          />
-        </div>
-        <div class="slider">
-          <button aria-label="Назад" id="prev">←</button
-          ><span aria-live="polite">01 / 07</span
-          ><button aria-label="Вперёд" id="next">→</button>
-        </div>
-        <div class="footline">
-          <span
-            ><svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.4"
-            >
-              <path d="M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13Z" />
-              <circle cx="12" cy="9" r="3" /></svg
-            >Давыдово, Московская область</span
-          ><a href="#hall" aria-label="Перейти к залу">↓</a
-          ><small>Демоконцепция</small>
-        </div>
-      </section>
-      <section id="hall" class="block reveal">
+<div class="triptych"><img src="assets/51.webp" alt=""><div class="illustration"><img src="assets/37.webp" alt="Праздничный зал с подвесными цветами" fetchpriority="high"></div><img src="assets/43.webp" alt=""></div>
+<div class="copy"><div class="label">Банкетный зал · Давыдово</div><h1>Виктория</h1>
+<p class="tag"><span>Вечер для тех,</span> <i>кто дорог</i></p>
+<div class="actions"><a class="cta" href="#plan">Рассчитать банкет <svg><use href="#arr"/></svg></a><a href="#model">Зал в 3D ↓</a></div></div>
+<div class="slider"><button aria-label="Назад" id="prev">←</button><span>02 / 07</span><button aria-label="Вперёд" id="next">→</button></div><small class="stamp">Демоверсия</small></section>
+<section id="model" class="reveal"><div><div class="label">Пространство</div><h2>Зал <i>в объёме</i></h2>
+<p>Поверните макет пальцем или мышью. Измените число гостей в калькуляторе, и столы появятся в зале.</p>
+<p id="modelcount"></p><a class="line" href="#seats">Изменить расстановку ↓</a>
+<p class="note">Макет по фотографиям. Размеры и расположение условные.</p></div>
+<div class="stage"><div id="viewport"><img src="assets/37.webp" alt="Общий вид Виктории"></div><div id="views" hidden><button>Общий вид</button><button>Сверху</button><button>Ближе</button></div><p id="fallback" hidden>3D недоступно в браузере. <a href="#seats">Открыть схему сверху ↓</a></p></div></section>
+<section id="hall" class="block reveal">
         <div>
-          <div class="label">01 &nbsp; / &nbsp; О зале</div>
+          <div class="label">О зале</div>
           <h2>За одним<br /><i>столом</i></h2>
         </div>
         <div>
@@ -125,7 +97,7 @@
         <div id="gallery"></div>
       </section>
       <section id="events" class="reveal">
-        <div class="label">02 &nbsp; / &nbsp; Мероприятия</div>
+        <div class="label">Мероприятия</div>
         <h2>Повод <i>собраться</i></h2>
         <p class="note">
           Примеры праздников. Возможность проведения уточните у администратора.
@@ -141,19 +113,20 @@
       </section>
       <section id="menu" class="block reveal">
         <div>
-          <div class="label">03 &nbsp; / &nbsp; За столом</div>
-          <h2>Банкетное<br /><i>меню</i></h2>
+          <div class="label">За столом</div>
+          <h2>Банкетное <i>меню</i></h2>
+<div class="platter"><img id="menuPhoto" src="assets/47.webp" alt="Пример сервировки" loading="lazy"><div><button id="backMenu" aria-label="Предыдущее меню">←</button><span id="pageMenu"></span><button id="nextMenu" aria-label="Следующее меню">→</button></div></div>
         </div>
         <div>
           <p class="note">Демо · Состав меню и цены вымышлены.</p>
-          <div class="tabs"></div>
+          <div class="tabs"></div><h3 id="menuName" aria-live="polite"></h3>
           <strong id="rate"></strong>
           <div id="dishes"></div>
           <a class="line" href="#plan">Рассчитать с этим меню ↓</a>
         </div>
       </section>
       <section id="plan" class="reveal">
-        <div class="label">04 &nbsp; / &nbsp; Калькулятор</div>
+        <div class="label">Калькулятор</div>
         <h2>Ваш <i>банкет</i></h2>
         <div class="booklet">
           <div class="sheet">
@@ -202,14 +175,14 @@
         </p>
       </section>
       <section id="seats" class="reveal">
-        <div class="label">05 &nbsp; / &nbsp; Схема зала</div>
+        <div class="label">Схема зала</div>
         <h2>За <i>столами</i></h2>
         <div class="workspace">
           <div>
             <div id="floor" aria-label="Рассадка, вид сверху">
               <span>Камин</span><span>Вход</span>
             </div>
-            <div class="mapfoot">
+            <a class="line" href="#model">Посмотреть в 3D ↑</a><div class="mapfoot">
               <button id="reset">Выровнять столы</button
               ><button id="auto">Рассадить поровну</button>
             </div>
@@ -240,7 +213,7 @@
       </section>
       <section id="faq" class="block reveal">
         <div>
-          <div class="label">06 &nbsp; / &nbsp; О празднике</div>
+          <div class="label">О празднике</div>
           <h2>Частые <i>вопросы</i></h2>
         </div>
         <div>
@@ -287,7 +260,7 @@
         loading="lazy"
         alt="Камин в вечерней подсветке"
       />
-      <div class="label">07 &nbsp; / &nbsp; Контакты</div>
+      <div class="label">Контакты</div>
       <h2>До встречи <i>в Виктории</i></h2>
       <a class="large" href="tel:+79963670952">+7 996 367-09-52</a>
       <p>Московская область, д. Давыдово,<br />2-й микрорайон, 2</p>
