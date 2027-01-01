@@ -40,7 +40,7 @@ function scrollArt() {
   );
   art.style.transform = reduce.matches
     ? "none"
-    : "translateY(" + Math.min(60, scrollY * 0.09) + "px)";
+    : "translateY(" + Math.min(20, scrollY * 0.03) + "px)";
 }
 addEventListener(
   "scroll",
@@ -107,14 +107,24 @@ for (const [cat, items] of Object.entries(venue.menu)) {
     for (const t of $(".tabs").children)
       t.setAttribute("aria-pressed", t === b);
     meal.value = cat;
-const num=meal.selectedIndex, picture=$("#menuPhoto"), photo=venue.photos[[2,5,6][num]];
-picture.src=photo.src;picture.alt=photo.alt;
-$("#pageMenu").textContent="0"+(num+1)+" / 03";$("#menuName").textContent=cat;
-if(!reduce.matches){
-picture.getAnimations().forEach(a=>a.cancel());
-picture.animate([{clipPath:"inset(0 90% 0 0)",scale:1.13},{clipPath:"inset(0)",scale:1}],{duration:680,easing:"cubic-bezier(.16,.76,.22,1)"});
-enter($("#menuName"),0,12)
-}
+    const num = meal.selectedIndex,
+      picture = $("#menuPhoto"),
+      photo = venue.photos[[2, 5, 6][num]];
+    picture.src = photo.src;
+    picture.alt = photo.alt;
+    $("#pageMenu").textContent = "0" + (num + 1) + " / 03";
+    $("#menuName").textContent = cat;
+    if (!reduce.matches) {
+      picture.getAnimations().forEach((a) => a.cancel());
+      picture.animate(
+        [
+          { clipPath: "inset(0 90% 0 0)", scale: 1.13 },
+          { clipPath: "inset(0)", scale: 1 },
+        ],
+        { duration: 680, easing: "cubic-bezier(.16,.76,.22,1)" },
+      );
+      enter($("#menuName"), 0, 12);
+    }
     update();
     dishes.replaceChildren();
     items.forEach(([item, text], i) => {
@@ -157,7 +167,15 @@ const money = (v) => v.toLocaleString("ru-RU") + " ₽",
 Object.keys(venue.menu).forEach((name, i) =>
   meal.add(new Option(name + " · " + money(venue.rates[i]) + " / чел.", name)),
 );
-let syncModel, queuedModel;function requestModel(){if(!queuedModel)queuedModel=requestAnimationFrame(()=>{queuedModel=0;$("#modelcount").textContent=$("#occupancy").textContent;syncModel?.(coords)})}
+let syncModel, queuedModel;
+function requestModel() {
+  if (!queuedModel)
+    queuedModel = requestAnimationFrame(() => {
+      queuedModel = 0;
+      $("#modelcount").textContent = $("#occupancy").textContent;
+      syncModel?.(coords);
+    });
+}
 let n = 0,
   groups = [],
   active = 0,
@@ -282,7 +300,7 @@ function target() {
     : "Пересадить гостя →";
 }
 function render() {
- requestModel();
+  requestModel();
   hint.textContent = "";
   tables.forEach((b, i) => {
     let g = groups[i];
@@ -389,7 +407,9 @@ function update() {
       else render();
     }
   }
-  date.classList.toggle("blank", !date.value);const rate = venue.rates[meal.selectedIndex];
+  date.classList.toggle("blank", !date.value);
+  const rate = venue.rates[meal.selectedIndex];
+  $("#chosen").textContent = "Меню «" + meal.value + "»";
   $("#rate").textContent = money(rate) + " на гостя · пример";
   $("#occasion").textContent = choice.value;
   $("#when").textContent = date.value
@@ -445,6 +465,27 @@ $("#view").onclick = () => {
       "Демо · Меню, цены и вместимость вымышлены. Бронь не создаётся.",
     ),
   );
+  const exportBtn = make("button", "Сохранить план ↓");
+  exportBtn.className = "cta";
+  exportBtn.onclick = () => {
+    const link = make("a", "");
+    link.href = URL.createObjectURL(
+      new Blob(
+        [
+          "Виктория · Давыдово\n" +
+            Array.from(
+              body.querySelectorAll("p,small"),
+              (el) => el.textContent,
+            ).join("\n"),
+        ],
+        { type: "text/plain;charset=utf-8" },
+      ),
+    );
+    link.download = "Виктория — план банкета.txt";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  };
+  body.append(exportBtn);
   show("Ваш банкет");
 };
 document.querySelectorAll("#faq details").forEach(
@@ -504,13 +545,28 @@ body.ontouchend = (e) => {
 };
 function gallery() {
   $("#gallery").replaceChildren();
-  photos.forEach(({ src, alt }, i) => {
+  [1, 2, 5, 3, 4, 6, 0].forEach((i) => {
+    const { src, alt } = photos[i];
     const b = make("button", ""),
       img = new Image();
     img.alt = alt;
     img.src = src;
     img.loading = "lazy";
-    b.append(img);
+    b.append(
+      img,
+      make(
+        "span",
+        [
+          "Огни зала",
+          "Интерьер",
+          "Сервировка",
+          "У камина",
+          "Круглый стол",
+          "Праздничное меню",
+          "Новый год",
+        ][i],
+      ),
+    );
     b.onclick = () => display(i, img);
     $("#gallery").append(b);
     b.classList.add("waiting");
@@ -518,15 +574,36 @@ function gallery() {
   });
 }
 gallery();
+const reel = $("#gallery");
+for (const [id, direction] of [
+  ["#gprev", -1],
+  ["#gnext", 1],
+])
+  $(id).onclick = () => {
+    const step = reel.children[1].offsetLeft - reel.children[0].offsetLeft,
+      edge = reel.scrollWidth - reel.clientWidth;
+    reel.scrollTo({
+      left:
+        direction > 0 && reel.scrollLeft > edge - 3
+          ? 0
+          : direction < 0 && reel.scrollLeft < 3
+            ? edge
+            : reel.scrollLeft + direction * step,
+      behavior: reduce.matches ? "instant" : "smooth",
+    });
+  };
+new IntersectionObserver(([e]) =>
+  $(".quick").classList.toggle("visible", !e.isIntersecting),
+).observe($(".hero"));
 
-let current = 1;
+let current = 0;
 const cover = $(".illustration img");
 function go(n) {
   current = (n + photos.length) % photos.length;
   cover.src = photos[current].src;
   cover.alt = photos[current].alt;
-$(".triptych > img:first-child").src=photos[(current+6)%7].src;
-$(".triptych > img:last-child").src=photos[(current+1)%7].src;
+  $(".triptych > img:first-child").src = photos[(current + 6) % 7].src;
+  $(".triptych > img:last-child").src = photos[(current + 1) % 7].src;
   $(".slider span").textContent = "0" + (current + 1) + " / 07";
   if (!reduce.matches)
     cover.animate(
@@ -561,14 +638,91 @@ document.querySelectorAll(".event").forEach((el, i) => {
     body.prepend($(".eventlayout img").cloneNode());
   });
 });
-function flip(delta){$(".tabs").children[(meal.selectedIndex+delta+3)%3].click()}
-$("#backMenu").onclick=()=>flip(-1);$("#nextMenu").onclick=()=>flip(1);
+function flip(delta) {
+  $(".tabs").children[(meal.selectedIndex + delta + 3) % 3].click();
+}
+$("#backMenu").onclick = () => flip(-1);
+$("#nextMenu").onclick = () => flip(1);
 let slideStart;
-$(".platter").onpointerdown=e=>{slideStart=e.clientX;if(e.target.tagName==="IMG")e.target.setPointerCapture(e.pointerId)};
-$(".platter").onpointerup=e=>{let dx=e.clientX-slideStart;if(Math.abs(dx)>44)flip(dx<0?1:-1)};
-new IntersectionObserver(([entry],obs)=>{
- if(!entry.isIntersecting)return;obs.disconnect();
- import("./hall.js?v=7").then(module=>{
- syncModel=module.mount($("#viewport"),coords);$("#views").hidden=false;
- }).catch(()=>{$("#fallback").hidden=false})
-},{rootMargin:"450px"}).observe($("#model"));
+$(".platter").onpointerdown = (e) => {
+  slideStart = e.clientX;
+  if (e.target.tagName === "IMG") e.target.setPointerCapture(e.pointerId);
+};
+$(".platter").onpointerup = (e) => {
+  let dx = e.clientX - slideStart;
+  if (Math.abs(dx) > 44) flip(dx < 0 ? 1 : -1);
+};
+new IntersectionObserver(
+  ([entry], obs) => {
+    if (!entry.isIntersecting) return;
+    obs.disconnect();
+    import("./hall.js?v=7")
+      .then((module) => {
+        syncModel = module.mount($("#viewport"), coords);
+        $("#views").hidden = false;
+      })
+      .catch(() => {
+        $("#fallback").hidden = false;
+      });
+  },
+  { rootMargin: "450px" },
+).observe($("#model"));
+const dates = $(".days"),
+  cal = $("#calendar");
+let month;
+const iso = (d) =>
+  [
+    d.getFullYear(),
+    String(d.getMonth() + 1).padStart(2, "0"),
+    String(d.getDate()).padStart(2, "0"),
+  ].join("-");
+function drawCalendar() {
+  const year = month.getFullYear(),
+    m = month.getMonth();
+  dates.replaceChildren();
+  $(".month span").textContent = month.toLocaleDateString("ru-RU", {
+    month: "long",
+    year: "numeric",
+  });
+  $("#earlier").disabled = iso(month).slice(0, 7) <= today().slice(0, 7);
+  for (const name of ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"])
+    dates.append(make("small", name));
+  for (let i = 1; i <= new Date(year, m + 1, 0).getDate(); i++) {
+    const day = new Date(year, m, i),
+      v = iso(day),
+      button = make("button", i);
+    if (i === 1) button.style.gridColumn = String(((day.getDay() + 6) % 7) + 1);
+    button.disabled = v < today();
+    button.setAttribute(
+      "aria-label",
+      day.toLocaleDateString("ru-RU", { dateStyle: "long" }),
+    );
+    button.setAttribute("aria-pressed", date.value === v);
+    button.onclick = () => {
+      date.value = v;
+      date.min = today();
+      update();
+      cal.open = false;
+      $("#calendar summary").focus({ preventScroll: true });
+    };
+    dates.append(button);
+  }
+}
+function openCal() {
+  month = new Date((date.value || today()).slice(0, 7) + "-01T12:00:00");
+  drawCalendar();
+}
+cal.ontoggle = () => {
+  if (cal.open) openCal();
+};
+date.addEventListener("change", () => {
+  if (cal.open) openCal();
+});
+$("#earlier").onclick = () => {
+  month.setMonth(month.getMonth() - 1);
+  drawCalendar();
+};
+$("#later").onclick = () => {
+  month.setMonth(month.getMonth() + 1);
+  drawCalendar();
+};
